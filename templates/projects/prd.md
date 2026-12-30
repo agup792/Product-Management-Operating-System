@@ -11,125 +11,82 @@ jira:
   created_at: ""           # ISO date when first linked
 ---
 
-# [Feature/Component Name]
+<!-- Summary template for projects using agent-spec-v1. Read CLAUDE.md and
+     docs/agent-implementation-spec-guidelines.md. Derive this document from
+     agent-implementation-spec.md, which owns the complete requirements.
+     Aim for roughly 200 lines; there is no hard cap. Remove the authoring
+     comments from the finished PRD; the note under Agent Handoff may stay, because
+     that section is never published. Legacy projects use prd-legacy.md instead. -->
 
----
+# [Feature Name]
+
+**Product:** [Your Product] - [Feature Area]
+**Last Updated:** [YYYY-MM-DD]
 
 ## Problem & Goal
 
-**Problem:** [What problem are we solving? Be specific about the pain point.]
+**Problem:** [Specific pain point]
+**For whom:** [Target users]
+**Goal:** [Intended outcome]
+**Success measures:** [Agreed measures and targets from the spec]
 
-**For whom:** [Target user persona - be specific]
+## Scope
 
-**Goal:** [What outcome are we trying to achieve? One clear statement.]
-
-**Success Metrics:**
-- [Measurable target 1 — e.g., "70% adoption within 90 days"]
-- [Measurable target 2]
-- [Measurable target 3]
+**Included:** [Capabilities in this delivery]
+**Excluded:** [Important boundaries or later phases]
 
 ## Related PRDs
 
+<!-- Omit this section when there are no related PRDs. -->
+
 **Dependencies:**
-- [PRD Name](./link-to-prd.md) - [Brief description of dependency]
-- [Another PRD](./link.md) - [Why it's relevant]
+- [Related PRD](./related-prd.md) — [Why it matters]
 
 **Context:**
-- [Background Doc](./link.md) - [What context it provides]
-
----
+- [Background document](./context-document.md) — [Relevant context]
 
 ## Requirements
 
-### Job 1: [User job statement - what the user is trying to accomplish]
+### [User job]
 
-**What & Why:** [Combine what the feature does and why the user needs it. 1-2 sentences explaining the job this feature solves for the user.]
+**What & Why:** [User outcome and why it matters]
+**Must have:** [Main capabilities summarized from the spec]
+**Business rules:** [Key rules the reader needs to understand]
 
-**Must have:**
-- [Specific requirement 1]
-- [Specific requirement 2]
-- [Specific requirement 3]
-
-**Business Rules:**
-- [Rule 1 - e.g., "All users start with 'Pending' status"]
-- [Rule 2]
-
-**Edge Cases:**
-- [Edge case 1] → [How to handle]
-- [Edge case 2] → [How to handle]
-
----
-
-### Job 2: [Next user job]
-
-**What & Why:** [What + why combined]
-
-**Must have:**
-- [Requirements]
-
-**Business Rules:**
-- [If applicable]
-
-**Edge Cases:**
-- [If applicable]
-
----
-
-<!-- Add more jobs as needed -->
-
----
+<!-- Add jobs as needed. Summarize detailed rules and edge cases accurately;
+     the implementation spec contains their complete definition. -->
 
 ## Constraints
 
-**Design Baseline:**
-- [Existing patterns to follow — e.g., "Follow patterns from <related feature in your product>"]
-- [Key differences from baseline]
-- [Reference link if applicable]
-
-**Business:**
-- [Business constraints — e.g., partnership policies, regulatory limits]
-- [Business rules that limit design/implementation options]
-
----
+**Design baseline:** [Established patterns/design references]
+**Business and dependencies:** [Important constraints and dependencies]
 
 ## Acceptance Criteria
 
-*Single verification checklist. Each item is independently testable.
-Group by functional area, not user job. Include cross-cutting items
-(analytics, error handling, empty states) that don't belong to any single job.*
+A selection of the acceptance outcomes. The full checklist is in the project's implementation spec, which is kept in the PM repository rather than published.
 
-### [Functional Area 1]
-- AC1: [Observable outcome — what a tester can verify]
-- AC2: [Another testable statement]
+<!-- Reuse the spec's AC IDs, even when the selection leaves gaps in the numbering.
+     Keep the IDs as plain text here; links to the spec belong under Agent Handoff. -->
 
-### [Functional Area 2]
-- AC3: [Testable statement]
+### [Functional area]
 
-<!-- For split PRDs: parent has cross-cutting ACs (analytics, permissions, perf);
-     child docs have their own scope-specific ACs with IDs continuing the sequence. -->
-
----
-
-## Design Questions
-
-1. **[Question 1]:** [Description of design decision needed]
-   - Context: [Why this matters or what to consider]
-
-2. **[Question 2]:** [Description]
-   - Context: [Additional context]
-
-3. **[Question 3]:** [Description]
-
----
+- AC1: [Observable outcome summarized from the same spec criterion]
+- AC2: [Another selected outcome]
 
 ## Risks & Mitigation
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| [Risk 1] | [High/Medium/Low or Critical] | [How we'll handle it] |
-| [Risk 2] | [Impact level] | [Mitigation strategy] |
-| [Risk 3] | [Impact level] | [Mitigation strategy] |
+| [Risk] | [Impact] | [Handling] |
 
----
+## Open Decisions
 
-## Open Questions
+- [Unresolved product/design decision, impact, and owner; match the spec]
+
+## Agent Handoff
+
+<!-- Local only: this whole section is removed from the content sent to Confluence. -->
+
+[Complete requirements and acceptance criteria](./agent-implementation-spec.md)
+
+**Readiness:** [Draft / Ready — match the spec; Ready does not mean shipped]

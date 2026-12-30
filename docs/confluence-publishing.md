@@ -68,7 +68,7 @@ Use `/publish-to-confluence` command:
 3. The command will:
    - Check you haven't already published it
    - Extract the title and content
-   - **Filter content** (remove metadata, unpublished PRDs, Accessibility section)
+   - **Filter content** (remove the local Agent Handoff section, metadata, unpublished PRDs, Accessibility section)
    - Resolve any internal links to published PRDs
    - Create the Confluence page
    - Update frontmatter with the page_id
@@ -95,7 +95,7 @@ Use `/update-on-confluence` command:
 2. Run command: `/update-on-confluence`
 3. The command will:
    - Read the page_id from frontmatter
-   - **Filter content** (remove metadata, unpublished PRDs, Accessibility section)
+   - **Filter content** (remove the local Agent Handoff section, metadata, unpublished PRDs, Accessibility section)
    - Resolve any internal links
    - Update the Confluence page
    - Confirm the update
@@ -141,7 +141,33 @@ This means all your cross-references become working Confluence links!
 
 ### What Gets Filtered
 
-The commands automatically remove these sections before publishing:
+The commands automatically remove these sections before publishing. The canonical rules are in [Confluence Content Filtering Rules](./confluence-content-filtering.md).
+
+#### 0. Agent Handoff Section
+
+For projects that use the spec + PRD pair, publish `prd.md`. The implementation spec stays a local handoff: it has no publishing frontmatter and is never published automatically. The PRD's `## Agent Handoff` section, which links to the local spec, is removed:
+
+**In your local .md file (kept):**
+```markdown
+## Open Decisions
+
+- Decide the retry limit for failed sends (owner: PM)
+
+## Agent Handoff
+
+[Complete requirements and acceptance criteria](./agent-implementation-spec.md)
+
+**Readiness:** Draft
+```
+
+**Published to Confluence (Agent Handoff removed):**
+```markdown
+## Open Decisions
+
+- Decide the retry limit for failed sends (owner: PM)
+```
+
+Keep every link to the spec inside that section. A spec link placed elsewhere in the PRD is published as plain text, not as a broken link.
 
 #### 1. Metadata Block
 
@@ -230,6 +256,7 @@ The "Accessibility" subsection under "Constraints" is removed:
 
 ### Why These Filters?
 
+- **Agent Handoff:** Its links point at a local file that does not exist in Confluence
 - **Metadata block:** Internal project tracking info not needed by engineering/design teams viewing PRDs in Confluence
 - **Unpublished PRDs:** Prevents broken or confusing links to documents that don't exist in Confluence yet
 - **Accessibility:** Standard requirement that doesn't need to be repeated in every published PRD
@@ -249,9 +276,10 @@ All filtered content remains in your local `.md` files. This means:
 After publishing, you can verify the filtering worked by:
 
 1. Opening the Confluence page
-2. Checking that metadata lines are gone
-3. Verifying that only published PRD links appear in "Related PRDs"
-4. Confirming that "Accessibility" is not under "Constraints"
+2. Checking that there is no "Agent Handoff" section (paired PRDs)
+3. Checking that metadata lines are gone
+4. Verifying that only published PRD links appear in "Related PRDs"
+5. Confirming that "Accessibility" is not under "Constraints"
 
 ## Creating Document Hierarchies
 

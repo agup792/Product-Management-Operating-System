@@ -12,7 +12,7 @@ If `pm-os.config.yml` doesn't exist, treat all defaults as empty.
 
 ## Step 1: Validate File
 
-1. Read the current file (or ask user which file to publish)
+1. Resolve the target: if the user points at a project folder or its `agent-implementation-spec.md`, use the sibling `prd.md`. A PRD file the user selected explicitly (including a legacy or child PRD) is used as given. Ask only if the target is ambiguous. The implementation spec is a local handoff: never publish it or add publishing frontmatter to it. Then read the PRD.
 2. Parse the YAML frontmatter
 3. Check if `confluence.page_id` already exists:
    - If YES: Stop and say "This document is already published. Use /update-on-confluence to update it."
@@ -27,7 +27,7 @@ If `pm-os.config.yml` doesn't exist, treat all defaults as empty.
 
 **IMPORTANT:** Before publishing to Confluence, filter the content to remove internal/working sections. The local .md file is NEVER modified — only the content sent to Confluence is filtered.
 
-Apply all filters defined in `docs/confluence-content-filtering.md` (Filter 1: Remove Metadata Block, Filter 2: Process Related PRDs, Filter 3: Resolve Internal Links).
+Apply all filters defined in `docs/confluence-content-filtering.md` (Filter 0: Remove Agent Handoff, Filter 1: Remove Metadata Block, Filter 2: Process Related PRDs, Filter 3: Resolve Internal Links).
 
 ## Step 3: Get Confluence Details
 

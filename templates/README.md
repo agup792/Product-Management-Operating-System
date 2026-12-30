@@ -4,7 +4,7 @@ Reusable scaffolds that skills copy from when creating new project files, input 
 
 ## Subfolders
 
-- **`projects/`** — Per-project file templates. `/start-project` copies `brief.md`, `pm-notes.md`, `input-references.md` into a new project workspace. `/prd-generator` uses `prd.md` as the PRD scaffold. `/competitive-analysis` uses `competitor-analysis.md`.
+- **`projects/`** — Per-project file templates. `/start-project` copies `brief.md`, `pm-notes.md`, `input-references.md` into a new project workspace. `/prd-generator` uses `agent-implementation-spec.md` and `prd.md` for new projects, and `prd-legacy.md` for legacy ones. `/competitive-analysis` uses `competitor-analysis.md`.
 - **`inputs/`** — Per-input-type templates. `/add-input` picks one based on detected input type (customer feedback, meeting notes, competitor analysis).
 - **`lovable/`** — A pattern for saving Lovable credits by building a shared app shell once and duplicating per feature. See `lovable/README.md`.
 
@@ -14,7 +14,7 @@ You almost never read or copy templates directly. Instead:
 
 - Need a new project? Run `/start-project <Project Name>`.
 - Need to file an input? Run `/add-input`.
-- Need a PRD? Run `/prd-generator` from inside a project workspace.
+- Need requirements (the implementation spec and its PRD summary)? Run `/prd-generator` from inside a project workspace.
 
 If you do edit a template, that change applies to *all future* projects/inputs created from it. Past projects keep the version they were created from — they're independent copies.
 

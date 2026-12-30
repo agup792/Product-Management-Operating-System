@@ -1,6 +1,6 @@
 # PM OS — Product Management Operating System Template
 
-An open-source repository template for running your product management practice with AI agents. Fork it, fill in your company and product context, and let Claude Code generate PRDs, link them to Jira, and publish them to Confluence — using your customer inputs as evidence.
+An open-source repository template for running your product management practice with AI agents. Fork it, fill in your company and product context, and let Claude Code generate implementation specs and PRDs, link them to Jira, and publish them to Confluence — using your customer inputs as evidence.
 
 ## What This Is
 
@@ -8,7 +8,7 @@ PM OS gives you a structured workspace with three layers:
 
 1. **Context** — Background on your company and products that AI agents read before generating anything.
 2. **Inputs** — Raw customer feedback, meeting notes, transcripts, and research, tagged with YAML frontmatter so you can find what's relevant per project.
-3. **Projects** — Per-project workspaces (`brief.md`, `pm-notes.md`, `input-references.md`, `prd.md`) generated and updated through Claude Code skills.
+3. **Projects** — Per-project workspaces (`brief.md`, `pm-notes.md`, `input-references.md`, `agent-implementation-spec.md`, `prd.md`) generated and updated through Claude Code skills.
 
 ## Prerequisites
 
@@ -41,19 +41,34 @@ Once setup is done, every project follows the same loop:
                                                               /publish-to-jira  ◀──┴──▶  /publish-to-confluence
 ```
 
-1. **`/start-project <Project Name>`** — Scaffolds `projects/<Project Name>/` with `brief.md`, `pm-notes.md`, and `input-references.md`. Capture the problem statement, goals, and scope in `brief.md` before moving on.
+1. **`/start-project <Project Name>`** — Scaffolds `projects/<Project Name>/` with `brief.md`, `pm-notes.md`, and `input-references.md`. Asks which product the project is about when you have more than one, and links that product's overview so later skills read the right context. Capture the problem statement, goals, and scope in `brief.md` before moving on.
 2. **`/add-input`** and **`/import-inputs`** — Use `/add-input` to file any new raw input (customer feedback, transcript, meeting notes, Slack thread, competitor teardown) into `inputs/` with proper frontmatter. Then use `/import-inputs` to scan `inputs/` for everything relevant to this project and link it into `input-references.md`.
 3. **`/product-brainstorming`** — Explore the problem with first-principles thinking, root-cause analysis, and divergent idea generation. Captures conclusions into `pm-notes.md`.
 4. **`/solution-architect`** — Define and evaluate solution approaches; produce a `solution-design.md` covering trade-offs, dependencies, and the recommended approach.
-5. **`/prd-generator`** — Generate a lean, job-focused PRD. It asks 10–15 clarifying questions before writing, then produces `prd.md` with acceptance criteria, business logic, and frontmatter blocks for Confluence + Jira.
-6. **`/publish-to-confluence`** — Publish the PRD to Confluence using defaults from `pm-os.config.yml`. Stores the resulting `page_id` back into PRD frontmatter so future updates target the same page. Use `/update-on-confluence` afterward for revisions.
+5. **`/prd-generator`** — Generate the requirements as a pair. It reads the evidence, asks targeted questions about the gaps that remain, then writes `agent-implementation-spec.md` (complete requirements with stable requirement and acceptance-criteria IDs, written for the engineer or AI agent who builds the feature) and derives `prd.md` (a readable summary of about 200 lines, with frontmatter blocks for Confluence + Jira). See [Requirements: Spec + PRD](#requirements-spec--prd).
+6. **`/publish-to-confluence`** — Publish the PRD to Confluence using defaults from `pm-os.config.yml`. The implementation spec stays local. Stores the resulting `page_id` back into PRD frontmatter so future updates target the same page. Use `/update-on-confluence` afterward for revisions.
 7. **`/publish-to-jira`** — Link the PRD to a Jira issue (Epic, Task, or Story). Stores `issue_key` and `issue_url` back into PRD frontmatter.
 
 > Steps 6 and 7 are independent — run them in either order, or skip whichever you don't need. Publishing defaults live in `pm-os.config.yml`; per-PRD overrides go in the PRD frontmatter.
 
+## Requirements: Spec + PRD
+
+New projects keep requirements in two files that `/prd-generator` writes together:
+
+| File | Audience | What it holds |
+|------|----------|---------------|
+| `agent-implementation-spec.md` | The engineer or AI agent building the feature | Complete requirements: numbered requirements (`REQ1`…), flows and states, data contracts, acceptance criteria mapped to requirements, decisions, and blockers. No length cap. Marked `Draft` or `Ready`. |
+| `prd.md` | Designers, stakeholders, anyone reading on Confluence | A summary derived from the spec: problem, scope, user jobs, selected acceptance outcomes, risks, open decisions. About 200 lines, no hard cap. |
+
+- The spec is the source of truth. Change behavior there, then update the PRD summary in the same change.
+- Only the PRD is published. Its `## Agent Handoff` section, which links to the local spec, is removed from the content sent to Confluence.
+- `/start-project` marks new projects with `Requirements Format: agent-spec-v1` in `brief.md`. Projects without that marker and without a spec are **legacy**: they keep their single full PRD (template: `templates/projects/prd-legacy.md`) and are not converted unless you ask.
+
+The full contract is in [`docs/agent-implementation-spec-guidelines.md`](./docs/agent-implementation-spec-guidelines.md).
+
 ## Commands Reference
 
-Run inside Claude Code (`/<command-name>`). For full operating rules — context loading order, frontmatter schemas, PRD guidelines — see [`CLAUDE.md`](./CLAUDE.md).
+Run inside Claude Code (`/<command-name>`). For full operating rules — context loading order, frontmatter schemas, requirements guidelines — see [`CLAUDE.md`](./CLAUDE.md).
 
 ### Core workflow
 
@@ -66,7 +81,7 @@ Run inside Claude Code (`/<command-name>`). For full operating rules — context
 | `/import-inputs` | Pull relevant existing inputs into a project's `input-references.md` |
 | `/product-brainstorming` | Root-cause analysis, first principles, idea generation |
 | `/solution-architect` | Define and evaluate solution approaches |
-| `/prd-generator` | Generate a lean, job-focused PRD (10–15 clarifying questions first) |
+| `/prd-generator` | Generate the implementation spec and its PRD summary (targeted questions about open gaps) |
 | `/publish-to-confluence` | Publish a PRD to Confluence; stores `page_id` in frontmatter |
 | `/publish-to-jira` | Link a PRD to a Jira issue; stores `issue_key` / `issue_url` |
 
@@ -75,9 +90,9 @@ Run inside Claude Code (`/<command-name>`). For full operating rules — context
 | Command | What it does |
 |---------|--------------|
 | `/competitive-analysis` | Structured competitor research and capability comparison |
-| `/documentation-agent` | Convert PRDs into dev / design / QA docs |
+| `/documentation-agent` | Enrich the agent handoff or convert requirements into dev / design / QA docs |
 | `/ux-expert` | Usability heuristics, design review, interaction analysis |
-| `/design-review` | Compare designs against PRDs for completeness |
+| `/design-review` | Compare designs against the requirements for completeness |
 | `/screen-diagrams` | ASCII wireframes of product screens, kept in `context/products/` |
 | `/wireframes` | ASCII wireframes and user flows for a specific project |
 | `/lovable-structured` | Generate structured Lovable prompts for prototyping |
@@ -106,10 +121,11 @@ Run inside Claude Code (`/<command-name>`). For full operating rules — context
 │       ├── brief.md             # Problem, goals, scope
 │       ├── pm-notes.md          # PM thinking
 │       ├── input-references.md  # Links to relevant inputs
-│       └── prd.md               # Generated PRD
+│       ├── agent-implementation-spec.md  # Complete requirements (new projects)
+│       └── prd.md               # Readable summary (or the full PRD in legacy projects)
 │
 ├── templates/                   # Reusable templates
-│   ├── projects/                # Project workspace files (PRDs, briefs)
+│   ├── projects/                # Project workspace files (briefs, specs, PRDs)
 │   ├── inputs/                  # Per-input-type templates
 │   ├── products/                # Blank product folder template
 │   │   └── example-product/
@@ -119,7 +135,7 @@ Run inside Claude Code (`/<command-name>`). For full operating rules — context
 │
 ├── pm-os.config.yml             # Publishing defaults (Atlassian domain, Jira key, Confluence space)
 ├── plans/                       # Working plans from plan mode
-├── docs/                        # publishing docs plus shared command contracts
+├── docs/                        # publishing docs, requirements guidelines, shared command contracts
 │   └── command-contracts/        # docs/command-contracts/ shared prompt contracts used by slash commands
 └── .claude/commands/            # Project-level Claude Code skills
 ```
@@ -127,6 +143,7 @@ Run inside Claude Code (`/<command-name>`). For full operating rules — context
 ## Learn More
 
 - [`CLAUDE.md`](./CLAUDE.md) — Operating manual for AI agents working in this repo.
+- [`docs/agent-implementation-spec-guidelines.md`](./docs/agent-implementation-spec-guidelines.md) — How the implementation spec and PRD summary are written and kept in sync.
 - [`docs/confluence-publishing.md`](./docs/confluence-publishing.md) — Confluence publishing guide.
 - [`docs/confluence-content-filtering.md`](./docs/confluence-content-filtering.md) — How PRD content is filtered before publishing.
 - [`docs/command-contracts/context-synthesis.md`](./docs/command-contracts/context-synthesis.md) — Shared synthesis contract used by `/setup-pm-os` and `/add-context`.

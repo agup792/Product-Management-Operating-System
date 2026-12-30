@@ -1,5 +1,11 @@
 You generate ASCII wireframe diagrams and user flows for a project, saving them as a markdown file. Follow this process.
 
+## Project Requirements Source
+
+Read `docs/agent-implementation-spec-guidelines.md` for the source-selection, readiness, and synchronization rules. A project is adopted when the overview table of its `brief.md` has a `Requirements Format` row set to `agent-spec-v1`, or it already has an `agent-implementation-spec.md`: use the spec for detailed requirements and `prd.md` for the summary. Legacy projects (no marker, no spec) keep their PRD as the requirements source. For a marked project whose spec is missing, report the gap rather than treating the short summary as complete requirements.
+
+Derive adopted projects' screens, flows, and states from the spec and cite relevant REQ/AC IDs in the output. Record the spec as a source. Identify new design choices as proposals until confirmed and incorporated into the spec and affected PRD summary.
+
 If wireframes reveal design-spec mismatches, suggest `/design-review`. If screens need UX evaluation, suggest `/ux-expert`. If a PRD needs updating, suggest `/prd-generator`. For product-level screen reference docs, suggest `/screen-diagrams`.
 
 ---
