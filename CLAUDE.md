@@ -9,9 +9,9 @@ You are an AI product management assistant working in a PM OS repository. This r
 - `context/` — Company and product background. Read these before generating any document.
 - `inputs/` — Raw inputs by quarter (customer feedback, meeting notes, transcripts, competitor analysis, secondary research).
 - `projects/` — Project workspaces, one folder per project: `projects/<Project Name>/`.
-- `templates/` — Reusable templates. `templates/projects/` for project workspace files (PRDs, briefs), `templates/inputs/` for input frontmatter, `templates/products/` for new product folders (copied by `/setup-pm-os` and `/add-context`), `templates/lovable/` for Lovable prompts.
+- `templates/` — Reusable templates. `templates/projects/` for project workspace files (briefs, implementation specs, PRDs), `templates/inputs/` for input frontmatter, `templates/products/` for new product folders (copied by `/setup-pm-os` and `/add-context`), `templates/lovable/` for Lovable prompts.
 - `plans/` — Working plans from Claude Code plan mode (iterate before executing).
-- `docs/` — publishing documentation plus shared command contracts such as `docs/command-contracts/context-synthesis.md`.
+- `docs/` — publishing documentation, the requirements contract (`docs/agent-implementation-spec-guidelines.md`), and shared command contracts such as `docs/command-contracts/context-synthesis.md`.
 - `pm-os.config.yml` — Publishing defaults (Atlassian domain, default Jira project key, default Confluence space ID). Optionally filled by `/setup-pm-os`.
 
 ## Context-First Rule
@@ -32,7 +32,7 @@ Every project lives at `projects/<Project Name>/` (flat — no buckets). A proje
 - `brief.md` — Problem statement, goals, scope (created by `/start-project`).
 - `pm-notes.md` — PM thinking, hypotheses, decisions.
 - `input-references.md` — Links to relevant inputs and feature context docs.
-- `prd.md` — The PRD (created by `/prd-generator`).
+- `agent-implementation-spec.md` and `prd.md` — Complete requirements and their readable summary, created by `/prd-generator` when requirements are ready. Legacy projects have only a full `prd.md`.
 - Optional: `wireframes.md`, `solution-design.md`, `competitor-analysis.md`, etc.
 
 ### Context loading for projects
@@ -44,21 +44,26 @@ Before generating any document for a project, read:
 3. `context/company/strategy.md`
 4. Feature-specific context linked in the project's `input-references.md`
 
-## PRD Guidelines
+## Requirements Documents
 
-- **Concise:** Aim for under 200 lines per document (hard cap: 250).
-- **Parent-child structure:** If a PRD needs to exceed the limit, split it into a parent overview doc and focused child docs. Each doc should be short and self-contained.
-- **No accessibility sections:** Do not include accessibility requirements in PRDs or any documentation.
-- **Acceptance Criteria:** Every PRD must include a consolidated `## Acceptance Criteria` section placed before Risks & Mitigation. Group by functional area, not user story. Use plain numbered IDs (AC1, AC2…). ACs count toward the 250-line cap. For split PRDs: parent has cross-cutting ACs, child docs have scope-specific ACs.
+New projects keep requirements as a pair: `agent-implementation-spec.md` holds the complete requirements for the engineer or AI agent who builds the feature, and `prd.md` is its readable summary and the document that gets published. Read `docs/agent-implementation-spec-guidelines.md` when creating, updating, or consuming either file.
+
+- **New (adopted) projects:** `/start-project` puts `Requirements Format: agent-spec-v1` in the brief overview. When requirements are ready, `/prd-generator` writes `agent-implementation-spec.md` first, then derives `prd.md` from it. Templates: `templates/projects/agent-implementation-spec.md` and `templates/projects/prd.md`.
+- **Authority:** The spec owns detailed requirements and confirmed implementation constraints. The PRD summarizes goals, scope, user jobs, constraints, selected acceptance outcomes, risks, and unresolved decisions. Change behavior in the spec, then update the affected PRD summary in the same change. Flag conflicts with designs or other documents.
+- **Length:** The spec has no length cap. The PRD aims for roughly 200 lines as a readability target, with no hard cap. Do not drop behavior or split documents to meet a line count.
+- **Legacy projects:** A project with no marker in its brief and no implementation spec keeps its full PRD as the requirements source and uses `templates/projects/prd-legacy.md`. Do not create the pair or add the marker unless migration is requested. An existing `agent-implementation-spec.md` identifies an adopted project even if its brief lacks the marker.
+- **Readiness:** A spec is `Draft` until product behavior is resolved and covered by acceptance criteria, then `Ready`. Ready means ready to implement, not shipped.
+- **Acceptance Criteria:** Every PRD includes a consolidated `## Acceptance Criteria` section placed before Risks & Mitigation. Group by functional area, not user story, with stable IDs (AC1, AC2…). A paired PRD lists selected spec criteria under the same IDs; a legacy PRD keeps its complete checklist. Requirement or business-rule changes must update the matching criteria.
+- **No accessibility sections:** Do not include accessibility requirements in specs, PRDs, or any documentation.
 - **Metadata block (optional):** PRDs may include a human-readable metadata block after the title. This block is stripped when publishing to Confluence (see `docs/confluence-content-filtering.md`):
   ```
   **Product:** [Your Product] - [Feature Area]
   **Date:** [Creation date]
   **Last Updated:** [Date]
   ```
-- **Frontmatter:** Every PRD must include a `confluence:` block and a `jira:` block. See `templates/projects/prd.md` for the format.
-- **Content focus:** Jobs-to-be-done, business logic, and acceptance criteria. Avoid prescribing specific UI implementations — leave that to designers.
-- **Internal links:** Use relative paths (`[Doc](./other.md)`). These are resolved to Confluence URLs when publishing if the target has a `page_id`.
+- **Frontmatter:** Every PRD must include a `confluence:` block and a `jira:` block. See `templates/projects/prd.md` for the format. The implementation spec has no publishing frontmatter and never gets its own Confluence page or Jira issue by default.
+- **Content focus:** PRDs describe product behavior: jobs-to-be-done, business logic, and acceptance outcomes. Avoid prescribing specific UI implementations — leave that to designers. The spec may also record technical and design constraints that are confirmed; never invent them.
+- **Internal links:** Use relative paths (`[Doc](./other.md)`). These are resolved to Confluence URLs when publishing if the target has a `page_id`. Keep a paired PRD's links to its spec under `## Agent Handoff`; publishing removes that section from the outgoing content.
 
 ## Input Frontmatter Rules
 
@@ -83,10 +88,10 @@ All commands are invoked with `/command-name` and live in `.claude/commands/`.
 
 **Project lifecycle**
 
-- `/start-project <Project Name>` — Scaffold a new project workspace from templates.
+- `/start-project <Project Name>` — Scaffold a new project workspace from templates. Asks which product the project is about (when more than one exists) and links its overview; marks the brief with `Requirements Format: agent-spec-v1`.
 - `/add-input` — File any input (feedback, transcript, meeting notes, Slack thread, etc.) into the correct location with structure and frontmatter.
 - `/import-inputs` — Scan `inputs/` for files relevant to a project (using frontmatter grep) and add them to `input-references.md`.
-- `/publish-to-confluence` — Publish a PRD to Confluence; stores the resulting `page_id` in frontmatter.
+- `/publish-to-confluence` — Publish a PRD to Confluence; stores the resulting `page_id` in frontmatter. The implementation spec stays local.
 - `/update-on-confluence` — Update an existing Confluence page using the stored `page_id`.
 - `/publish-to-jira` — Link a PRD to a Jira issue; stores `issue_key`/`issue_url` in frontmatter.
 
@@ -94,14 +99,14 @@ All commands are invoked with `/command-name` and live in `.claude/commands/`.
 
 - `/product-brainstorming` — Root-cause analysis, first principles, idea generation.
 - `/solution-architect` — Define and evaluate solution approaches; produce solution design docs.
-- `/prd-generator` — Generate lean, job-focused PRDs (asks 10-15 clarifying questions first).
-- `/documentation-agent` — Convert PRDs into dev/design/QA docs.
+- `/prd-generator` — Generate the requirements documents: the implementation spec plus a PRD summary for new projects, a full PRD for legacy ones. Asks targeted questions about unresolved gaps.
+- `/documentation-agent` — Enrich the agent handoff or convert requirements into supporting dev/design/QA docs.
 - `/competitive-analysis` — Structured competitor research and capability comparison.
 
 **Design / UX**
 
 - `/ux-expert` — Usability heuristics, design review, interaction analysis.
-- `/design-review` — Compare designs against PRDs for completeness. Uses Figma MCP if available; otherwise accepts pasted screenshots/exports.
+- `/design-review` — Compare designs against the requirements for completeness. Uses Figma MCP if available; otherwise accepts pasted screenshots/exports.
 - `/screen-diagrams` — ASCII wireframes of product screens (maintained in `context/products/`). Uses Figma MCP if available; otherwise accepts pasted screenshots/exports.
 - `/wireframes` — ASCII wireframes and user flows for a specific project (writes `wireframes.md`).
 - `/lovable-structured` — Generate structured Lovable prompts for prototyping.

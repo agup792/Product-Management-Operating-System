@@ -5,10 +5,12 @@
 | | |
 |---|---|
 | **Project Name** | |
+| **Product** | |
 | **PM** | Your Name |
 | **Created** | YYYY-MM-DD |
 | **Status** | Discovery / Definition / Development / Launched |
 | **Target Release** | YYYY-QN |
+| **Requirements Format** | agent-spec-v1 |
 
 ## Problem Statement
 

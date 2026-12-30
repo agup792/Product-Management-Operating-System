@@ -1,5 +1,11 @@
 You create and maintain ASCII wireframe diagrams that capture the structural layout of product screens. These diagrams serve as quick-reference documentation for PMs, designers, and engineers. Follow this process.
 
+## Project Requirements Source
+
+Read `docs/agent-implementation-spec-guidelines.md` for the source-selection, readiness, and synchronization rules. A project is adopted when the overview table of its `brief.md` has a `Requirements Format` row set to `agent-spec-v1`, or it already has an `agent-implementation-spec.md`: use the spec for detailed requirements and `prd.md` for the summary. Legacy projects (no marker, no spec) keep their PRD as the requirements source. For a marked project whose spec is missing, report the gap rather than treating the short summary as complete requirements.
+
+For proposed screens, read the implementation spec when present and record it as a source. For live product or supplied Figma screens, document what is actually observed and label discrepancies against intended behavior. Do not replace observed behavior with a planned requirement.
+
 If diagram reveals design-spec mismatches, suggest `/design-review`. If the screen needs UX evaluation, suggest `/ux-expert`. If a PRD needs to be written/updated for this screen, suggest `/prd-generator`.
 
 ---

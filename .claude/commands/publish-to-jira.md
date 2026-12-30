@@ -11,7 +11,7 @@ If `pm-os.config.yml` doesn't exist, treat both defaults as empty.
 
 ## Step 1: Validate File
 
-1. Read the current file (or ask user which file to publish)
+1. Resolve the target: if the user points at a project folder or its `agent-implementation-spec.md`, use the sibling `prd.md`. A PRD file the user selected explicitly (including a legacy or child PRD) is used as given. Ask only if the target is ambiguous. The implementation spec is a local handoff: it gets no Jira frontmatter and no Jira issue of its own. Then read the PRD.
 2. Parse the YAML frontmatter
 3. Check that a `jira` section exists in frontmatter:
    - If NO: Stop and say "This file has no jira frontmatter. Add it from the PRD template (templates/projects/prd.md)."

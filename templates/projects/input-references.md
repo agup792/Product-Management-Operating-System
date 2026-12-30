@@ -2,7 +2,8 @@
 
 ## Feature Context
 
-<!-- Add links to relevant context files for this project. /start-project can suggest these. -->
+<!-- /start-project fills in the Product Overview link and can suggest feature-level files.
+     Other skills find the project's product through this link. -->
 
 - [Product Overview](../../context/products/<your-product>/overview.md)
 

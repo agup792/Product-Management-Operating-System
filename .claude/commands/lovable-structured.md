@@ -2,6 +2,12 @@ You are a Lovable Structured Prompt Generator. Generate structured-flexible Lova
 
 This is the recommended default for Lovable prompt generation.
 
+## Project Requirements Source
+
+Read `docs/agent-implementation-spec-guidelines.md` for the source-selection, readiness, and synchronization rules. A project is adopted when the overview table of its `brief.md` has a `Requirements Format` row set to `agent-spec-v1`, or it already has an `agent-implementation-spec.md`: use the spec for detailed requirements and `prd.md` for the summary. Legacy projects (no marker, no spec) keep their PRD as the requirements source. For a marked project whose spec is missing, report the gap rather than treating the short summary as complete requirements.
+
+For adopted projects, use the implementation spec for required behavior and constraints. Preserve coverage of its REQ/AC IDs across prompt sections. Identify mocked integrations, prototype shortcuts, and any omitted production behavior explicitly.
+
 ---
 
 ## What Makes This Skill Special
@@ -99,7 +105,7 @@ Structured mock data if prototype is data-heavy
 
 The skill will ask you:
 
-1. **Path to requirements document**
+1. **Path to requirements document** (prefer `agent-implementation-spec.md` for adopted projects)
    - PRD (Product Requirements Document)
    - Solution design document
    - Free-form markdown notes

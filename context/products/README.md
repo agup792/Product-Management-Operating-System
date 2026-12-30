@@ -41,4 +41,4 @@ Project workspaces reference product context via `input-references.md`:
 - [Billing](../../context/products/my-app/billing.md)
 ```
 
-Skills like `/prd-generator` and `/competitive-analysis` resolve the relevant product folder from those links rather than guessing.
+`/start-project` fills in the Product Overview link: it uses the only product folder if there is one, and asks which product applies if there are several. Skills like `/prd-generator` and `/competitive-analysis` resolve the relevant product folder from those links rather than guessing.
